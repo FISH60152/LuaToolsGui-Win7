@@ -86,21 +86,6 @@ For HTTP 429 errors, consider waiting 15–60 minutes before retrying.
 
 ---
 
-## Project Structure
-
-A typical release package may contain:
-
-```text
-LuaToolsGui-Win7/
-│
-├── LuaTools.exe
-├── Required application dependencies
-├── README.txt
-└── Other runtime files
-```
-
----
-
 ## Credits
 
 - **Original LuaToolsGui:** madoiscool
