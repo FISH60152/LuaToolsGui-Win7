@@ -16,9 +16,9 @@ The goal of this project is to make LuaToolsGui usable on older Windows installa
 - Designed for Windows 7 SP1 compatibility.
 - Pre-built executable included.
 - Required application dependencies included in the release archive.
-- Manual LTSP plugin installation support.
-- PowerShell-based download script to avoid GitHub API rate-limit issues.
 - Automatic Steam installation directory detection.
+
+---
 
 ## System Requirements
 
@@ -61,63 +61,6 @@ If Windows reports a missing .NET Framework dependency, install Microsoft .NET F
 
 ---
 
-## Manual LTSP Plugin Installation
-
-### Why is manual installation needed?
-
-When installing plugins through LuaToolsGui, GitHub may return:
-
-`HTTP 429 - Too Many Requests`
-
-This normally indicates that the GitHub API rate limit has been reached for your IP address or network.
-
-Instead of repeatedly requesting the GitHub API, you can download the required LTSP files directly from GitHub Releases.
-
-### Included installer script
-
-This project provides:
-
-`plugininstallmanually.bat`
-
-The script automates the manual LTSP installation process.
-
-### Installation steps
-
-1. Download `plugininstallmanually.bat` from this repository.
-2. Make sure Steam is installed on your computer.
-3. Close Steam before installing the plugin.
-4. Double-click `plugininstallmanually.bat`.
-5. If Steam cannot be detected automatically, enter your Steam installation directory when prompted.
-6. The script will attempt to download the required files:
-   - `plugin.zip`
-   - `winmm.dll`
-7. The plugin archive will be extracted into your Steam installation directory.
-8. The downloaded `winmm.dll` will be copied into the Steam directory.
-9. Restart Steam after installation.
-
-### Download source
-
-The installer uses direct GitHub Release asset URLs from:
-
-[LTSP GitHub Releases](https://github.com/madoiscool/LTSP/releases)
-
-Direct downloads are used to avoid unnecessary GitHub API requests.
-
-**Important:** The installer depends on the asset names and release version configured inside the BAT file. If the LTSP release changes its asset names or version, update the URLs in the script accordingly.
-
-### Troubleshooting the manual installer
-
-| Problem | Suggested solution |
-|---|---|
-| Steam not detected | Enter the correct Steam installation path manually. |
-| Download failed | Check the internet connection and release URLs. |
-| TLS / SSL error | Verify TLS 1.2 support on Windows 7. |
-| Access denied | Run the installer with appropriate permissions. |
-| Extraction failed | Check whether the ZIP archive is valid and whether Steam is running. |
-| Existing `winmm.dll` | Back up the existing file before replacing it. |
-
----
-
 ## Network Compatibility on Windows 7
 
 Windows 7 may have difficulty connecting to modern HTTPS services because of older TLS defaults and system configurations.
@@ -127,9 +70,10 @@ If you encounter SSL or network errors:
 1. Install Windows update **KB3140245**.
 2. Ensure TLS 1.2 is enabled.
 3. Verify that the required Windows networking updates are installed.
-4. Restart Windows and try again.
+4. Check that the system date and time are correct.
+5. Restart Windows and try again.
 
-For HTTP 429 errors, consider waiting 15–60 minutes before retrying, or use the manual plugin installer.
+For HTTP 429 errors, consider waiting 15–60 minutes before retrying.
 
 ---
 
@@ -153,13 +97,6 @@ LuaToolsGui-Win7/
 ├── Required application dependencies
 ├── README.txt
 └── Other runtime files
-```
-
-The manual installer is distributed separately in the GitHub repository:
-
-```text
-LuaToolsGui-Win7/
-└── plugininstallmanually.bat
 ```
 
 ---
