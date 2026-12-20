@@ -1,26 +1,30 @@
 ```bat
 @echo off
-setlocal
+setlocal EnableExtensions
 title LTSP Automatic Installer - Windows 7
 color 0A
 
 echo ========================================================
 echo          LTSP AUTOMATIC INSTALLER FOR STEAM
+echo                    Windows 7 Edition
 echo ========================================================
 echo.
 
-:: 1. Automatically detect Steam installation directory
+:: 1. Detect Steam installation directory
+echo [*] Detecting Steam installation...
+
 for /f "tokens=2*" %%A in ('reg query "HKCU\Software\Valve\Steam" /v SteamPath 2^>nul') do set "STEAM_PATH=%%B"
 
 if not defined STEAM_PATH (
-    echo [!] Steam installation directory was not detected.
-    set /p "STEAM_PATH=Please enter your Steam installation path: "
+    echo [!] Steam was not detected automatically.
+    set /p "STEAM_PATH=Enter your Steam installation path: "
 )
 
 set "STEAM_PATH=%STEAM_PATH:/=\%"
 
 if not exist "%STEAM_PATH%\steam.exe" (
     echo [ERROR] steam.exe was not found!
+    echo Please check your Steam installation path.
     pause
     exit /b 1
 )
@@ -28,21 +32,25 @@ if not exist "%STEAM_PATH%\steam.exe" (
 echo [OK] Steam detected at: %STEAM_PATH%
 echo.
 
-:: 2. Direct download URLs - bypass GitHub API rate limits
+:: 2. Configure download URLs
 set "PLUGIN_URL=https://github.com/madoiscool/LTSP/releases/download/v2.2/plugin.zip"
 set "DLL_URL=https://github.com/madoiscool/LTSP/releases/download/v2.2/winmm.dll"
 
 set "ZIP_FILE=%TEMP%\LTSP_plugin.zip"
 set "DLL_FILE=%TEMP%\LTSP_winmm.dll"
 
-echo [*] Downloading LTSP plugin and winmm.dll...
+:: 3. Download files using TLS 1.2
+echo [*] Downloading LTSP files...
+echo [*] Configuring TLS 1.2 compatibility...
 
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
  "$ErrorActionPreference='Stop';" ^
- "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12;" ^
+ "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]3072;" ^
  "$ProgressPreference='SilentlyContinue';" ^
  "try {" ^
+ " Write-Host '[*] Downloading plugin.zip...';" ^
  " Invoke-WebRequest -Uri '%PLUGIN_URL%' -OutFile '%ZIP_FILE%' -UseBasicParsing;" ^
+ " Write-Host '[*] Downloading winmm.dll...';" ^
  " Invoke-WebRequest -Uri '%DLL_URL%' -OutFile '%DLL_FILE%' -UseBasicParsing;" ^
  " if ((Get-Item '%ZIP_FILE%').Length -eq 0) { throw 'plugin.zip is empty'; }" ^
  " if ((Get-Item '%DLL_FILE%').Length -eq 0) { throw 'winmm.dll is empty'; }" ^
@@ -53,13 +61,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
  "}"
 
 if errorlevel 1 (
+    echo.
     echo [ERROR] Download failed.
-    echo Please check your internet connection and download URLs.
+    echo Check your internet connection and download URLs.
     pause
     exit /b 1
 )
 
-:: 3. Extract plugin files into Steam directory
+:: 4. Extract plugin archive
 echo.
 echo [*] Extracting plugin files...
 
@@ -80,7 +89,24 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: 4. Install winmm.dll
+:: 5. Back up existing winmm.dll
+echo.
+echo [*] Checking existing winmm.dll...
+
+if exist "%STEAM_PATH%\winmm.dll" (
+    echo [!] Existing winmm.dll detected.
+    copy /Y "%STEAM_PATH%\winmm.dll" "%STEAM_PATH%\winmm.dll.backup" >nul
+
+    if errorlevel 1 (
+        echo [ERROR] Could not back up existing winmm.dll.
+        pause
+        exit /b 1
+    )
+
+    echo [OK] Backup created: winmm.dll.backup
+)
+
+:: 6. Install winmm.dll
 echo.
 echo [*] Installing winmm.dll...
 
@@ -92,13 +118,23 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: 5. Clean up temporary files
+echo [OK] winmm.dll installed successfully!
+
+:: 7. Clean temporary files
+echo.
+echo [*] Cleaning temporary files...
+
 del /f /q "%ZIP_FILE%" "%DLL_FILE%" >nul 2>&1
 
 echo.
 echo ========================================================
-echo          LTSP INSTALLATION COMPLETED!
-echo       Please restart Steam to apply the changes.
+echo             INSTALLATION COMPLETED!
 echo ========================================================
+echo.
+echo LTSP files have been installed.
+echo Please restart Steam to apply the changes.
+echo.
+echo Thank you for using LTSP Windows 7 Installer!
+echo.
 pause
 ```
